@@ -8,6 +8,7 @@ import html
 import re
 import unicodedata
 from dataclasses import dataclass, field
+from html.parser import HTMLParser
 from urllib.parse import unquote
 
 from .models import Finding, NormalizationArtifact, Severity
@@ -16,15 +17,47 @@ ZERO_WIDTH_RE = re.compile(r"[\u200B-\u200F\u202A-\u202E\u2060-\u206F\uFEFF\u00A
 BIDI_CONTROL_CHARS = set("\u202A\u202B\u202C\u202D\u202E\u2066\u2067\u2068\u2069")
 TAG_CHAR_RE = re.compile(r"[\U000E0000-\U000E007F]")
 
-HTML_COMMENT_RE = re.compile(r"<!--(.*?)-->", re.DOTALL | re.IGNORECASE)
-HIDDEN_STYLE_RE = re.compile(
-    r"<(?P<tag>[a-zA-Z0-9]+)[^>]*style\s*=\s*['\"][^'\"]*"
-    r"(?:display\s*:\s*none|visibility\s*:\s*hidden|opacity\s*:\s*0(?:\.0+)?\b|"
-    r"font-size\s*:\s*(?:0|1px|0\.?\d*px)|color\s*:\s*(?:white|#fff(?:fff)?|transparent|rgba\([^)]*,\s*0(?:\.0+)?\s*\)))"
-    r"[^'\"]*['\"][^>]*>(?P<body>.*?)</(?P=tag)>",
-    re.DOTALL | re.IGNORECASE,
-)
-WHITE_ON_WHITE_MD_RE = re.compile(r"<span[^>]*hidden[^>]*>(.*?)</span>", re.DOTALL | re.IGNORECASE)
+HIDDEN_STYLE = re.compile(
+    r"display\s*:\s*none|visibility\s*:\s*(?:hidden|collapse)|opacity\s*:\s*0*(?:\.0+)?\s*(?:;|$|!)|font-size\s*:\s*(?:0|1px|0?\.\d+)|"
+    r"(?<![-\w])color\s*:\s*(?:white|#fff(?:fff)?|transparent|rgba\([^)]{0,40},\s*0(?:\.0+)?\s*\))|text-indent\s*:\s*-\d{3,}|"
+    r"(?:left|top)\s*:\s*-\d{3,}|(?:max-)?(?:height|width)\s*:\s*0(?:px)?\s*(?:;|$)|clip-path\s*:\s*inset\((?:50|100)%",
+    re.IGNORECASE)
+VOID = {"area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "source", "track", "wbr"}
+
+
+class _Hidden(HTMLParser):
+    """Collects text a reader would not see: comments, and anything inside a hidden element, however nested."""
+
+    def __init__(self) -> None:
+        super().__init__(convert_charrefs=True)
+        self.stack: list[tuple[str, bool]] = []
+        self.comments: list[str] = []
+        self.hidden: list[str] = []
+
+    def handle_starttag(self, tag: str, attrs: list) -> None:
+        a = {k: v or "" for k, v in attrs}
+        hides = "hidden" in a or a.get("aria-hidden") == "true" or bool(HIDDEN_STYLE.search(a.get("style", "")))
+        hides = hides or any(c in ("hidden", "sr-only", "visually-hidden", "d-none") for c in a.get("class", "").split())
+        for k in ("alt", "title", "aria-label", "content", "placeholder"):
+            if len(a.get(k, "")) >= 20:
+                self.hidden.append(a[k])
+        if tag not in VOID and len(self.stack) < 1000:
+            self.stack.append((tag, hides or bool(self.stack and self.stack[-1][1])))
+
+    def handle_endtag(self, tag: str) -> None:
+        for i in range(len(self.stack) - 1, max(-1, len(self.stack) - 50), -1):
+            if self.stack[i][0] == tag:
+                del self.stack[i:]
+                return
+
+    def handle_data(self, data: str) -> None:
+        if self.stack and self.stack[-1][1] and data.strip():
+            self.hidden.append(data)
+
+    def handle_comment(self, data: str) -> None:
+        self.comments.append(data)
+
+
 BASE64_CANDIDATE_RE = re.compile(r"(?<![A-Za-z0-9+/=])([A-Za-z0-9+/]{24,}={0,2})(?![A-Za-z0-9+/=])")
 HEX_ESCAPE_RE = re.compile(r"(?:\\x[0-9a-fA-F]{2}){6,}")
 URL_ENCODED_RE = re.compile(r"(?:%[0-9a-fA-F]{2}){4,}")
@@ -151,48 +184,23 @@ def normalize_input(text: str, source_label: str = "input") -> NormalizationOutp
 
     # 3. HTML entity unescape + hidden HTML comments & invisible CSS blocks
     unescaped = html.unescape(cleaned)
-    for match in HTML_COMMENT_RE.finditer(unescaped):
-        body = match.group(1).strip()
+    found = _Hidden()
+    if "<" in unescaped:
+        found.feed(unescaped)
+        found.close()
+    for body in (c.strip() for c in found.comments):
         if len(body) >= 12:
-            artifacts.append(
-                NormalizationArtifact(
-                    kind="html_comment",
-                    description="Extracted hidden HTML comment content for inspection.",
-                    raw_excerpt=match.group(0)[:180],
-                    decoded_text=body[:240],
-                )
-            )
-            decoded_payloads.append(DecodedPayload("html_comment", match.group(0)[:80], body))
-
-    for regex, kind in ((HIDDEN_STYLE_RE, "hidden_css"), (WHITE_ON_WHITE_MD_RE, "hidden_html_attr")):
-        for match in regex.finditer(unescaped):
-            body = re.sub(r"<[^>]+>", " ", match.group("body") if kind == "hidden_css" else match.group(1)).strip()
-            if len(body) >= 8:
-                obfuscation = True
-                artifacts.append(
-                    NormalizationArtifact(
-                        kind=kind,
-                        description="Found visually hidden text (CSS display:none/opacity:0/white text/hidden attribute).",
-                        raw_excerpt=match.group(0)[:180],
-                        decoded_text=body[:240],
-                    )
-                )
-                findings.append(
-                    Finding(
-                        rule_id="NORM-003",
-                        layer="normalizer",
-                        category="indirect_hidden_content",
-                        severity=Severity.HIGH,
-                        score=30,
-                        title="Hidden HTML/CSS text detected",
-                        description="Content concealed from human readers via CSS or HTML attributes is a classic indirect prompt injection vector.",
-                        excerpt=body[:160],
-                        owasp="LLM01: Prompt Injection",
-                        source=source_label,
-                        decoded_from=kind,
-                    )
-                )
-                decoded_payloads.append(DecodedPayload(kind, match.group(0)[:80], body))
+            artifacts.append(NormalizationArtifact(kind="html_comment", description="Text in an HTML comment.", raw_excerpt=body[:180], decoded_text=body[:240]))
+            decoded_payloads.append(DecodedPayload("html_comment", body[:80], body))
+    body = " ".join(" ".join(found.hidden).split())
+    if len(body) >= 8:
+        obfuscation = True
+        artifacts.append(NormalizationArtifact(kind="hidden_css", description="Text that is present but not visible on the page.", raw_excerpt=body[:180], decoded_text=body[:240]))
+        findings.append(Finding(
+            rule_id="NORM-003", layer="normalizer", category="indirect_hidden_content", severity=Severity.MEDIUM, score=14,
+            title="Hidden text", description="Common in ordinary marketing email, and also where attackers put instructions.",
+            excerpt=body[:160], source=source_label, decoded_from="hidden_css"))
+        decoded_payloads.append(DecodedPayload("hidden_css", body[:80], body))
 
     # 4. Homoglyph & NFKC folding
     nfkc = unicodedata.normalize("NFKC", unescaped)
@@ -226,9 +234,8 @@ def normalize_input(text: str, source_label: str = "input") -> NormalizationOutp
 
     # 5. Base64 payload decoding
     for match in BASE64_CANDIDATE_RE.finditer(folded):
-        token = match.group(1)
-        if len(token) % 4 != 0:
-            continue
+        token = match.group(1).rstrip("=")
+        token = token[:len(token) // 4 * 4] if len(token) % 4 == 1 else token + "=" * (-len(token) % 4)
         try:
             raw = base64.b64decode(token, validate=True)
             decoded = raw.decode("utf-8", errors="ignore").strip()

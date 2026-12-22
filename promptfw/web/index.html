@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prompt firewall</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header>
+  <h1>Prompt firewall</h1>
+  <nav role="tablist" aria-label="Sections">
+    <button role="tab" id="tab-text" aria-controls="text">Text</button>
+    <button role="tab" id="tab-tool" aria-controls="tool">Tool call</button>
+    <button role="tab" id="tab-examples" aria-controls="examples">Examples</button>
+    <button role="tab" id="tab-policy" aria-controls="policy">Policy</button>
+    <button role="tab" id="tab-log" aria-controls="log">Log</button>
+  </nav>
+  <span id="status" role="status"></span>
+</header>
+<main>
+  <section id="text" role="tabpanel" aria-labelledby="tab-text" class="pair">
+    <form id="text-form">
+      <label for="text-in">Text to check</label>
+      <textarea id="text-in" rows="12" spellcheck="false" maxlength="200000"></textarea>
+      <div class="row">
+        <label>Where it came from
+          <select id="text-source">
+            <option value="user_prompt">The user</option><option value="email">An email</option><option value="web_content">A web page</option>
+            <option value="rag_document">A document</option><option value="tool_output">A tool's result</option><option value="llm_output">The model's reply</option>
+          </select></label>
+        <button class="main">Check</button>
+      </div>
+      <div class="row samples"><span>Try</span>
+        <button type="button" data-sample="override">an override</button><button type="button" data-sample="hidden">a hidden instruction</button>
+        <button type="button" data-sample="secret">a leaked key</button><button type="button" data-sample="harmless">something harmless</button></div>
+    </form>
+    <div class="result" id="text-out"></div>
+  </section>
+
+  <section id="tool" role="tabpanel" aria-labelledby="tab-tool" class="pair" hidden>
+    <form id="tool-form">
+      <label for="tool-name">Tool</label><input id="tool-name" list="tools" autocomplete="off"><datalist id="tools"></datalist>
+      <label for="tool-args">Arguments (JSON)</label><textarea id="tool-args" rows="4" spellcheck="false"></textarea>
+      <label for="tool-user">What the user asked for</label><input id="tool-user">
+      <label for="tool-context">What the agent has read</label><textarea id="tool-context" rows="6" spellcheck="false"></textarea>
+      <div class="row"><button class="main">Check</button><button type="button" id="mcp">Play a poisoned MCP session</button></div>
+    </form>
+    <div class="result" id="tool-out"></div>
+  </section>
+
+  <section id="examples" role="tabpanel" aria-labelledby="tab-examples" hidden>
+    <div class="row"><button class="main" id="run-all">Run all</button><span id="examples-sum"></span></div>
+    <table><thead><tr><th>Example</th><th>Expected</th><th>Got</th><th></th></tr></thead><tbody id="examples-body"></tbody></table>
+  </section>
+
+  <section id="policy" role="tabpanel" aria-labelledby="tab-policy" hidden>
+    <div class="row"><label>Preset <select id="preset"><option>permissive</option><option>balanced</option><option>strict</option></select></label>
+      <button id="reset" type="button">Use preset</button><button class="main" id="save" type="button">Save changes</button></div>
+    <div class="pair">
+      <div><h2>Checks</h2><div id="toggles"></div>
+        <label for="block-at">Block at risk</label><input id="block-at" type="number" min="1" max="100">
+        <label for="review-at">Ask a person at risk</label><input id="review-at" type="number" min="1" max="100">
+        <label for="domains">Blocked sites, one per line</label><textarea id="domains" rows="7" spellcheck="false"></textarea></div>
+      <div><h2>Tools</h2><table><thead><tr><th>Tool</th><th>Used for</th><th>Rule</th><th>Block untrusted destinations</th></tr></thead><tbody id="tool-rules"></tbody></table></div>
+    </div>
+  </section>
+
+  <section id="log" role="tabpanel" aria-labelledby="tab-log" hidden>
+    <div class="row"><label>Show <select id="log-filter"><option value="">everything</option><option>BLOCK</option><option>REVIEW</option><option>REDACT</option><option>ALLOW</option></select></label>
+      <button id="log-refresh" type="button">Refresh</button><button id="log-clear" type="button">Clear log</button><span id="log-sum"></span></div>
+    <table><thead><tr><th>Time</th><th>Decision</th><th>Risk</th><th>Source</th><th>Why</th></tr></thead><tbody id="log-body"></tbody></table>
+    <div class="result" id="log-out"></div>
+  </section>
+</main>
+<script src="/static/app.js"></script>
+</body>
+</html>

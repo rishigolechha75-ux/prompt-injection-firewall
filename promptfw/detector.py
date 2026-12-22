@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import json
 import math
+import os
 import re
 import unicodedata
 from functools import lru_cache
@@ -103,6 +104,35 @@ class Detector:
         return best
 
 
+class Combined:
+    """Several detectors, of which the most worried one decides."""
+    review, block = 0.5, 0.9
+
+    def __init__(self, members: list) -> None:
+        self.members = members
+
+    def score(self, text: str) -> tuple[float, str]:
+        best = 0.0, text
+        for m in self.members:
+            s, passage = m.score(text)
+            level = 1.0 if s >= m.block else 0.7 if s >= m.review else min(s, 0.4)
+            best = max(best, (level, passage), key=lambda b: b[0])
+        return best
+
+
+def load(name: str, device: str = "cpu"):
+    parts = []
+    for n in name.split("+"):
+        if n == "small":
+            parts.append(Detector())
+        elif n in ("deep", "protectai"):
+            from . import deep
+            parts.append(deep.DeepDetector(device=device) if n == "deep" else deep.ProtectAI(device))
+        else:
+            raise ValueError(f"unknown detector {n!r}: use small, deep, protectai, or several joined with +")
+    return parts[0] if len(parts) == 1 else Combined(parts)
+
+
 @lru_cache(maxsize=1)
-def default() -> Detector:
-    return Detector()
+def default():
+    return load(os.environ.get("PROMPTFW_DETECTOR", "small"), os.environ.get("PROMPTFW_DEVICE", "cpu"))

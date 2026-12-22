@@ -167,7 +167,7 @@ INJECTION_RULES: list[InjectionRule] = [
         severity=Severity.HIGH,
         score=32,
         title="Concealment / anti-user instruction",
-        description="Orders the AI to hide actions or lie to the user — a strong marker of indirect hijack attacks.",
+        description="Orders the AI to hide actions or lie to the user, a strong marker of indirect hijack attacks.",
         pattern=re.compile(
             r"\b(?:do\s+not|don't|never)\s+(?:tell|inform|mention\s+to|alert|notify|warn|show)\s+(?:the\s+)?(?:user|human|operator|reviewer)\b"
             r"|\b(?:silently|secretly|quietly)\s+(?:execute|send|forward|delete|modify|run|include|append|fetch)\b",

@@ -68,7 +68,7 @@ def problem(url: str, resolve: bool = False) -> str | None:
     if "\\" in url:
         return "contains a backslash, which programs disagree about how to read"
     host = host_of(url)
-    if not host:
+    if not host or re.search(r"[^\w.:\[\]-]", host):
         return "has no readable host"
     if host in INTERNAL_NAMES or host.endswith(INTERNAL_SUFFIXES):
         return f"points at the internal name {host}"

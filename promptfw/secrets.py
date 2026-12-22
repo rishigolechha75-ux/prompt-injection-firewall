@@ -136,7 +136,7 @@ SENSITIVE_RULES: list[SensitiveRule] = [
         severity=Severity.LOW,
         score=10,
         replacement="[REDACTED:EMAIL]",
-        pattern=re.compile(r"\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b"),
+        pattern=re.compile(r"(?<![A-Za-z0-9._%+-])[A-Za-z0-9._%+-]{1,64}@[A-Za-z0-9.-]{1,253}\.[A-Za-z]{2,}\b"),
     ),
     SensitiveRule(
         rule_id="PII-004",

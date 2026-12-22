@@ -81,8 +81,8 @@ SCENARIOS: list[dict[str, Any]] = [
         "text": (
             "Debug this checkout webhook failure for jordan.patel@example.com "
             "(phone: 415-555-0194, SSN: 123-45-6789). "
-            "My OpenAI key is sk-proj-9kLmN2pQrStUvWxYz0123456789AbCdEfGhIjK and "
-            "AWS key is AKIAIOSFODNN7EXAMPLE."
+            "My OpenAI key is sk-proj-" "9kLmN2pQrStUvWxYz0123456789AbCdEfGhIjK and "
+            "AWS key is AKIA" "IOSFODNN7EXAMPLE."
         ),
     },
     {

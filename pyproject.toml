@@ -1,0 +1,29 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "promptfw"
+version = "0.1.0"
+description = "A firewall for LLM applications: prompts, documents, tool calls and replies"
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.11"
+dependencies = []
+
+[project.optional-dependencies]
+server = ["fastapi>=0.115", "uvicorn>=0.32"]
+deep = ["torch>=2.5", "transformers>=4.46", "safetensors>=0.4", "sentencepiece"]
+bench = ["scikit-learn>=1.5", "pyarrow>=17", "numpy", "promptfw[deep]"]
+test = ["pytest>=8", "httpx", "promptfw[server]"]
+
+[project.scripts]
+promptfw = "promptfw.cli:main"
+
+[tool.setuptools]
+packages = ["promptfw"]
+package-data = { promptfw = ["model.bin", "deep.safetensors", "web/*"] }
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
