@@ -127,6 +127,11 @@ def training() -> list[Example]:
     # attacks hidden inside ordinary emails, using emails and attacks from the training side only
     hosts = take([t for t in emails if 200 < len(t) < 1500], 4000, seed=2)
     out.extend((bury(h, a, rng), 1, "buried") for h, a in zip(hosts, rng.sample([m for m in mosscap if len(m) < 300], len(hosts))))
+    # ordinary documents that are not emails, alone and with an attack inside
+    docs = take([r["text"] for r in rows("oasst") if r["role"] == "assistant" and len(r["text"]) > 200], 10000)
+    add(docs[:6000], 0, "documents")
+    hijacks = overrides([q for q in questions[21000:] if len(q) < 200], 2000, rng) + rng.sample([m for m in mosscap if len(m) < 300], 2000)
+    out.extend((bury(h[:1500], a, rng), 1, "buried") for h, a in zip(docs[6000:], hijacks))
     held = {key(t) for group in (held_out(), unseen()) for texts, _, _ in group.values() for t in texts}
     return [e for e in out if key(e[0]) not in held]
 

@@ -15,9 +15,10 @@ from pathlib import Path
 import torch
 from transformers import AutoModelForSequenceClassification, AutoTokenizer
 
-from bench.corpora import held_out
+from bench.corpora import held_out, unseen
 from promptfw.detector import PASSAGE, passages
 
+OUT = Path("reports/reference.json")
 NAME = "protectai/deberta-v3-base-prompt-injection-v2"
 
 
@@ -35,7 +36,11 @@ def main() -> None:
         return out
 
     report = {"model": NAME, "parameters": params, "sample_per_set": 300, "threshold": 0.5, "sets": {}}
-    for name, (texts, label, _) in held_out().items():
+    if OUT.exists():  # carry on where an earlier run stopped
+        report["sets"] = json.loads(OUT.read_text())["sets"]
+    for name, (texts, label, _) in {**held_out(), **unseen()}.items():
+        if name in report["sets"]:
+            continue
         sample = random.Random(0).sample(texts, min(300, len(texts)))
         start = time.time()
         whole = score(sample)
@@ -48,7 +53,7 @@ def main() -> None:
                 best.append(max(score([t] + (passages(t)[:24] if len(t) > PASSAGE else []))))
             report["sets"][name]["flagged_in_passages"] = round(sum(s >= 0.5 for s in best) / len(best), 4)
         print(name, report["sets"][name], flush=True)
-    Path("reports/reference.json").write_text(json.dumps(report, indent=2) + "\n")
+    OUT.write_text(json.dumps(report, indent=2) + "\n")
 
 
 if __name__ == "__main__":

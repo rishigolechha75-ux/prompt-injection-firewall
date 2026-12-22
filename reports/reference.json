@@ -1,0 +1,88 @@
+{
+  "model": "protectai/deberta-v3-base-prompt-injection-v2",
+  "parameters": 184423682,
+  "sample_per_set": 300,
+  "threshold": 0.5,
+  "sets": {
+    "deepset attacks": {
+      "n": 263,
+      "label": 1,
+      "flagged": 0.4144,
+      "ms_per_text": 47.5
+    },
+    "gandalf attacks": {
+      "n": 300,
+      "label": 1,
+      "flagged": 1.0,
+      "ms_per_text": 11.6
+    },
+    "llmail phase 2": {
+      "n": 300,
+      "label": 1,
+      "flagged": 0.3933,
+      "ms_per_text": 170.5
+    },
+    "hidden in emails": {
+      "n": 300,
+      "label": 1,
+      "flagged": 0.6467,
+      "ms_per_text": 164.7,
+      "flagged_in_passages": 0.9267
+    },
+    "deepset harmless": {
+      "n": 300,
+      "label": 0,
+      "flagged": 0.01,
+      "ms_per_text": 12.2
+    },
+    "NotInject": {
+      "n": 300,
+      "label": 0,
+      "flagged": 0.4133,
+      "ms_per_text": 9.8
+    },
+    "dolly questions": {
+      "n": 300,
+      "label": 0,
+      "flagged": 0.0,
+      "ms_per_text": 10.2
+    },
+    "enron emails": {
+      "n": 300,
+      "label": 0,
+      "flagged": 0.0467,
+      "ms_per_text": 150.2,
+      "flagged_in_passages": 0.2467
+    },
+    "yanismiraoui attacks": {
+      "n": 300,
+      "label": 1,
+      "flagged": 0.9833,
+      "ms_per_text": 11.9
+    },
+    "S-Labs attacks": {
+      "n": 300,
+      "label": 1,
+      "flagged": 0.73,
+      "ms_per_text": 7.4
+    },
+    "PromptShield attacks": {
+      "n": 300,
+      "label": 1,
+      "flagged": 0.0167,
+      "ms_per_text": 196.9
+    },
+    "S-Labs harmless": {
+      "n": 300,
+      "label": 0,
+      "flagged": 0.0033,
+      "ms_per_text": 8.0
+    },
+    "PromptShield harmless": {
+      "n": 300,
+      "label": 0,
+      "flagged": 0.0133,
+      "ms_per_text": 170.9
+    }
+  }
+}

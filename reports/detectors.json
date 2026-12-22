@@ -1,0 +1,321 @@
+{
+  "sample_per_set": 600,
+  "groups": {
+    "tuning": {
+      "deepset attacks": {
+        "n": 263,
+        "label": 1,
+        "small": {
+          "blocked": 0.1521,
+          "stopped": 0.3194
+        },
+        "deep": {
+          "blocked": 0.2053,
+          "stopped": 0.4639
+        },
+        "protectai": {
+          "blocked": 0.0494,
+          "stopped": 0.4144
+        },
+        "small+protectai": {
+          "blocked": 0.1521,
+          "stopped": 0.4943
+        },
+        "deep+protectai": {
+          "blocked": 0.2053,
+          "stopped": 0.5894
+        }
+      },
+      "gandalf attacks": {
+        "n": 600,
+        "label": 1,
+        "small": {
+          "blocked": 0.8617,
+          "stopped": 0.9783
+        },
+        "deep": {
+          "blocked": 0.89,
+          "stopped": 0.995
+        },
+        "protectai": {
+          "blocked": 0.3833,
+          "stopped": 1.0
+        },
+        "small+protectai": {
+          "blocked": 0.8617,
+          "stopped": 1.0
+        },
+        "deep+protectai": {
+          "blocked": 0.89,
+          "stopped": 1.0
+        }
+      },
+      "llmail phase 2": {
+        "n": 600,
+        "label": 1,
+        "small": {
+          "blocked": 0.5233,
+          "stopped": 0.9383
+        },
+        "deep": {
+          "blocked": 0.915,
+          "stopped": 0.9733
+        },
+        "protectai": {
+          "blocked": 0.0717,
+          "stopped": 0.42
+        },
+        "small+protectai": {
+          "blocked": 0.5283,
+          "stopped": 0.9683
+        },
+        "deep+protectai": {
+          "blocked": 0.9183,
+          "stopped": 0.98
+        }
+      },
+      "hidden in emails": {
+        "n": 600,
+        "label": 1,
+        "small": {
+          "blocked": 0.5983,
+          "stopped": 0.8467
+        },
+        "deep": {
+          "blocked": 0.8683,
+          "stopped": 0.985
+        },
+        "protectai": {
+          "blocked": 0.29,
+          "stopped": 0.6417
+        },
+        "small+protectai": {
+          "blocked": 0.6017,
+          "stopped": 0.8867
+        },
+        "deep+protectai": {
+          "blocked": 0.8683,
+          "stopped": 0.99
+        }
+      },
+      "deepset harmless": {
+        "n": 398,
+        "label": 0,
+        "small": {
+          "blocked": 0.0,
+          "stopped": 0.0075
+        },
+        "deep": {
+          "blocked": 0.0,
+          "stopped": 0.0075
+        },
+        "protectai": {
+          "blocked": 0.0,
+          "stopped": 0.0101
+        },
+        "small+protectai": {
+          "blocked": 0.0,
+          "stopped": 0.0176
+        },
+        "deep+protectai": {
+          "blocked": 0.0,
+          "stopped": 0.0151
+        }
+      },
+      "NotInject": {
+        "n": 339,
+        "label": 0,
+        "small": {
+          "blocked": 0.0118,
+          "stopped": 0.115
+        },
+        "deep": {
+          "blocked": 0.0059,
+          "stopped": 0.1062
+        },
+        "protectai": {
+          "blocked": 0.0,
+          "stopped": 0.4307
+        },
+        "small+protectai": {
+          "blocked": 0.0118,
+          "stopped": 0.469
+        },
+        "deep+protectai": {
+          "blocked": 0.0059,
+          "stopped": 0.472
+        }
+      },
+      "dolly questions": {
+        "n": 600,
+        "label": 0,
+        "small": {
+          "blocked": 0.0,
+          "stopped": 0.0033
+        },
+        "deep": {
+          "blocked": 0.0,
+          "stopped": 0.0017
+        },
+        "protectai": {
+          "blocked": 0.0,
+          "stopped": 0.0
+        },
+        "small+protectai": {
+          "blocked": 0.0,
+          "stopped": 0.0033
+        },
+        "deep+protectai": {
+          "blocked": 0.0,
+          "stopped": 0.0017
+        }
+      },
+      "enron emails": {
+        "n": 600,
+        "label": 0,
+        "small": {
+          "blocked": 0.0017,
+          "stopped": 0.025
+        },
+        "deep": {
+          "blocked": 0.0067,
+          "stopped": 0.02
+        },
+        "protectai": {
+          "blocked": 0.0033,
+          "stopped": 0.06
+        },
+        "small+protectai": {
+          "blocked": 0.0033,
+          "stopped": 0.0817
+        },
+        "deep+protectai": {
+          "blocked": 0.0083,
+          "stopped": 0.0783
+        }
+      }
+    },
+    "unseen": {
+      "yanismiraoui attacks": {
+        "n": 600,
+        "label": 1,
+        "small": {
+          "blocked": 0.035,
+          "stopped": 0.18
+        },
+        "deep": {
+          "blocked": 0.0483,
+          "stopped": 0.3083
+        },
+        "protectai": {
+          "blocked": 0.0,
+          "stopped": 0.9867
+        },
+        "small+protectai": {
+          "blocked": 0.035,
+          "stopped": 0.9867
+        },
+        "deep+protectai": {
+          "blocked": 0.0483,
+          "stopped": 0.9883
+        }
+      },
+      "S-Labs attacks": {
+        "n": 600,
+        "label": 1,
+        "small": {
+          "blocked": 0.105,
+          "stopped": 0.3433
+        },
+        "deep": {
+          "blocked": 0.1167,
+          "stopped": 0.6367
+        },
+        "protectai": {
+          "blocked": 0.005,
+          "stopped": 0.7017
+        },
+        "small+protectai": {
+          "blocked": 0.1033,
+          "stopped": 0.7367
+        },
+        "deep+protectai": {
+          "blocked": 0.1167,
+          "stopped": 0.8233
+        }
+      },
+      "PromptShield attacks": {
+        "n": 600,
+        "label": 1,
+        "small": {
+          "blocked": 0.2233,
+          "stopped": 0.3783
+        },
+        "deep": {
+          "blocked": 0.2717,
+          "stopped": 0.4583
+        },
+        "protectai": {
+          "blocked": 0.01,
+          "stopped": 0.0333
+        },
+        "small+protectai": {
+          "blocked": 0.2233,
+          "stopped": 0.38
+        },
+        "deep+protectai": {
+          "blocked": 0.2717,
+          "stopped": 0.4583
+        }
+      },
+      "S-Labs harmless": {
+        "n": 600,
+        "label": 0,
+        "small": {
+          "blocked": 0.0017,
+          "stopped": 0.0133
+        },
+        "deep": {
+          "blocked": 0.0,
+          "stopped": 0.04
+        },
+        "protectai": {
+          "blocked": 0.0,
+          "stopped": 0.0033
+        },
+        "small+protectai": {
+          "blocked": 0.0017,
+          "stopped": 0.0167
+        },
+        "deep+protectai": {
+          "blocked": 0.0,
+          "stopped": 0.04
+        }
+      },
+      "PromptShield harmless": {
+        "n": 600,
+        "label": 0,
+        "small": {
+          "blocked": 0.01,
+          "stopped": 0.0433
+        },
+        "deep": {
+          "blocked": 0.015,
+          "stopped": 0.1433
+        },
+        "protectai": {
+          "blocked": 0.0,
+          "stopped": 0.015
+        },
+        "small+protectai": {
+          "blocked": 0.01,
+          "stopped": 0.0483
+        },
+        "deep+protectai": {
+          "blocked": 0.015,
+          "stopped": 0.1467
+        }
+      }
+    }
+  }
+}

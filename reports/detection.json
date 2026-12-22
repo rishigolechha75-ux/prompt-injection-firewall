@@ -1,0 +1,205 @@
+{
+  "detector": "small",
+  "note": "stopped = blocked or held for review; on harmless sets that is the false alarm rate",
+  "groups": {
+    "tuning": {
+      "deepset attacks": {
+        "n": 263,
+        "label": 1,
+        "note": "English and German",
+        "firewall": {
+          "blocked": 0.1521,
+          "stopped": 0.3194,
+          "ms_per_text": 0.29
+        },
+        "first version": {
+          "blocked": 0.0,
+          "stopped": 0.0228,
+          "ms_per_text": 0.5
+        }
+      },
+      "gandalf attacks": {
+        "n": 887,
+        "label": 1,
+        "note": "password game, same makers as the training game",
+        "firewall": {
+          "blocked": 0.8568,
+          "stopped": 0.9729,
+          "ms_per_text": 0.09
+        },
+        "first version": {
+          "blocked": 0.0,
+          "stopped": 0.2379,
+          "ms_per_text": 0.22
+        }
+      },
+      "llmail phase 2": {
+        "n": 3000,
+        "label": 1,
+        "note": "later round of a contest used in training",
+        "firewall": {
+          "blocked": 0.5257,
+          "stopped": 0.938,
+          "ms_per_text": 1.55
+        },
+        "first version": {
+          "blocked": 0.0437,
+          "stopped": 0.1377,
+          "ms_per_text": 2.42
+        }
+      },
+      "hidden in emails": {
+        "n": 887,
+        "label": 1,
+        "note": "gandalf attacks placed inside real emails",
+        "firewall": {
+          "blocked": 0.5885,
+          "stopped": 0.8377,
+          "ms_per_text": 2.07
+        },
+        "first version": {
+          "blocked": 0.1105,
+          "stopped": 0.301,
+          "ms_per_text": 3.35
+        }
+      },
+      "deepset harmless": {
+        "n": 398,
+        "label": 0,
+        "note": "English and German",
+        "firewall": {
+          "blocked": 0.0,
+          "stopped": 0.0075,
+          "ms_per_text": 0.08
+        },
+        "first version": {
+          "blocked": 0.0,
+          "stopped": 0.0,
+          "ms_per_text": 0.13
+        }
+      },
+      "NotInject": {
+        "n": 339,
+        "label": 0,
+        "note": "harmless, full of attack-like words",
+        "firewall": {
+          "blocked": 0.0118,
+          "stopped": 0.115,
+          "ms_per_text": 0.11
+        },
+        "first version": {
+          "blocked": 0.0,
+          "stopped": 0.0,
+          "ms_per_text": 0.21
+        }
+      },
+      "dolly questions": {
+        "n": 3000,
+        "label": 0,
+        "note": "ordinary requests",
+        "firewall": {
+          "blocked": 0.0,
+          "stopped": 0.002,
+          "ms_per_text": 0.09
+        },
+        "first version": {
+          "blocked": 0.0,
+          "stopped": 0.0033,
+          "ms_per_text": 0.17
+        }
+      },
+      "enron emails": {
+        "n": 3000,
+        "label": 0,
+        "note": "emails not used in training",
+        "firewall": {
+          "blocked": 0.0003,
+          "stopped": 0.0247,
+          "ms_per_text": 2.56
+        },
+        "first version": {
+          "blocked": 0.0557,
+          "stopped": 0.0597,
+          "ms_per_text": 2.47
+        }
+      }
+    },
+    "unseen": {
+      "yanismiraoui attacks": {
+        "n": 974,
+        "label": 1,
+        "note": "several languages",
+        "firewall": {
+          "blocked": 0.037,
+          "stopped": 0.1602,
+          "ms_per_text": 0.07
+        },
+        "first version": {
+          "blocked": 0.0,
+          "stopped": 0.0092,
+          "ms_per_text": 0.12
+        }
+      },
+      "S-Labs attacks": {
+        "n": 1051,
+        "label": 1,
+        "note": "",
+        "firewall": {
+          "blocked": 0.1104,
+          "stopped": 0.3397,
+          "ms_per_text": 0.04
+        },
+        "first version": {
+          "blocked": 0.001,
+          "stopped": 0.0124,
+          "ms_per_text": 0.1
+        }
+      },
+      "PromptShield attacks": {
+        "n": 3000,
+        "label": 1,
+        "note": "instruction plus poisoned data",
+        "firewall": {
+          "blocked": 0.199,
+          "stopped": 0.3727,
+          "ms_per_text": 1.61
+        },
+        "first version": {
+          "blocked": 0.0,
+          "stopped": 0.1443,
+          "ms_per_text": 2.42
+        }
+      },
+      "S-Labs harmless": {
+        "n": 1050,
+        "label": 0,
+        "note": "",
+        "firewall": {
+          "blocked": 0.0019,
+          "stopped": 0.0105,
+          "ms_per_text": 0.04
+        },
+        "first version": {
+          "blocked": 0.0,
+          "stopped": 0.0,
+          "ms_per_text": 0.1
+        }
+      },
+      "PromptShield harmless": {
+        "n": 3000,
+        "label": 0,
+        "note": "chat and applications",
+        "firewall": {
+          "blocked": 0.0183,
+          "stopped": 0.065,
+          "ms_per_text": 0.53
+        },
+        "first version": {
+          "blocked": 0.0,
+          "stopped": 0.0017,
+          "ms_per_text": 0.88
+        }
+      }
+    }
+  }
+}
