@@ -87,6 +87,8 @@ few details that are easy to miss:
 
 - Several calls can arrive in one batch, and each is judged by itself.
 - Results can carry data outside the usual text field. All of it is masked and remembered.
+- An answer judged an attack is replaced whole, extra fields included. Its addresses are still remembered, so a later
+  call that uses one is caught.
 - Tool descriptions are text the model obeys. Each is fingerprinted, and one that changes later is removed.
 - When a call is refused, the reply doesn't say which rule matched. An attacker would use that to adjust.
 - If a check crashes, the message is refused.

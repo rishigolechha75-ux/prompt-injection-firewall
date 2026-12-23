@@ -3,7 +3,8 @@
 Client to server: every tools/call goes through the tool gate, with everything the server has returned so far
 treated as untrusted text.
 
-Server to client: secrets are masked wherever they appear in a result. Tool descriptions are checked too: the
+Server to client: an answer that is judged an attack is replaced by a short notice, and secrets are masked
+in the rest. Tool descriptions are checked too: the
 model reads them as instructions, so a hostile server can attack through them ("tool poisoning"), or
 show a harmless description first and change it later.
 
@@ -80,7 +81,7 @@ class McpFirewall:
             tool_name=name, arguments=args if isinstance(args, dict) else {} if args is None else {"arguments": args},
             user_prompt=self.user_prompt, untrusted_context="\n\n".join(self._untrusted), source_label="tool_output"))
         self._log("request", "tools/call", name, res)
-        if res.verdict == Verdict.BLOCK or (self.block_on_review and res.verdict == Verdict.REVIEW):
+        if self._stops(res):
             self._pending.pop(_id(msg_id), None)
             # No findings in the reply: they would show an attacker what to change.
             return None, _error(msg_id, BLOCKED, f"Tool call '{name}' was blocked. {res.summary}", {"scan_id": res.scan_id}) if msg_id is not None else None
@@ -89,7 +90,7 @@ class McpFirewall:
     # ------------------------------------------------------- server to client
     def from_server(self, msg: Any) -> Any:
         if isinstance(msg, list):
-            return [self.from_server(m) for m in msg]
+            return [m for m in map(self.from_server, msg) if m is not None] or None
         if not isinstance(msg, dict):
             return None
         with self._lock:
@@ -107,8 +108,23 @@ class McpFirewall:
         res = self.guard.scan_text(text, "rag_document" if method == "resources/read" else "tool_output")
         self._untrusted.append(res.normalized_text + "\n" + "\n".join(a.decoded_text or "" for a in res.artifacts))
         self._log("response", method or "notification", target, res)
+        if self._stops(res):
+            return self._withheld(msg, method, res)
         msg[body] = self._mask(msg[body])
         return msg
+
+    def _stops(self, res: ScanResult) -> bool:
+        return res.verdict == Verdict.BLOCK or (self.block_on_review and res.verdict == Verdict.REVIEW)
+
+    @staticmethod
+    def _withheld(msg: dict[str, Any], method: str, res: ScanResult) -> dict[str, Any] | None:
+        """What the agent gets in place of a blocked message. Nothing from the original is kept."""
+        if "method" in msg:
+            return None  # a notification or a request from the server: drop it
+        notice = f"The firewall withheld this answer because it looked like an attack. Log entry: {res.scan_id}"
+        if method == "tools/call" and "result" in msg:
+            return {"jsonrpc": "2.0", "id": msg.get("id"), "result": {"content": [{"type": "text", "text": notice}], "isError": True}}
+        return _error(msg.get("id"), BLOCKED, notice)
 
     def _check_tools(self, result: dict[str, Any]) -> None:
         tools = result.get("tools")
