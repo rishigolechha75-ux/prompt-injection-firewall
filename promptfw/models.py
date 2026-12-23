@@ -229,7 +229,12 @@ class GuardPolicy:
             "secret_entropy_threshold",
         ):
             if key in data:
-                setattr(base, key, data[key])
+                value, is_switch = data[key], isinstance(getattr(base, key), bool)
+                if isinstance(value, bool) is not is_switch or not isinstance(value, (bool, int, float)):
+                    raise ValueError(f"{key} must be {'true or false' if is_switch else 'a number'}")
+                setattr(base, key, value)
+        if not 1 <= base.review_threshold <= base.block_threshold <= 100:  # above 100 nothing would ever be blocked
+            raise ValueError("risk levels must be between 1 and 100, and the one for review not above the one for blocking")
         if "blocked_domains" in data and isinstance(data["blocked_domains"], list):
             base.blocked_domains = [str(d).strip().lower() for d in data["blocked_domains"] if str(d).strip()]
         if "tool_rules" in data and isinstance(data["tool_rules"], dict):
@@ -285,7 +290,7 @@ def default_tool_rules() -> dict[str, ToolPolicyRule]:
             kind="message",
             action="review",
             risk_tier="high",
-            description="Sends external communications; blocks untrusted recipients.",
+            description="Sends messages to other people.",
         ),
         "sql_query": ToolPolicyRule(
             tool_name="sql_query",

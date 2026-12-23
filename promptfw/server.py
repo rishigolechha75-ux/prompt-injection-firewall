@@ -78,6 +78,7 @@ def create_app(db_path: str | Path | None = None, token: str | None = None) -> F
         response = await call_next(request)
         response.headers["Content-Security-Policy"] = "default-src 'self'; img-src 'self' data:; frame-ancestors 'none'"
         response.headers["X-Content-Type-Options"] = "nosniff"
+        response.headers.setdefault("Cache-Control", "no-cache")  # or a browser runs last version's script after an upgrade
         return response
 
     def policy_for(profile: StrictnessProfile | None) -> GuardPolicy:

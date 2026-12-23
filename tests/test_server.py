@@ -115,4 +115,12 @@ def test_policy_api(client):
 def test_page_loads(client):
     r = client.get("/")
     assert r.status_code == 200 and "default-src 'self'" in r.headers["content-security-policy"]
+    assert client.get("/static/app.js").headers["cache-control"] == "no-cache"
     assert client.post("/api/scan", json={"text": "x" * 200_001}).status_code == 422
+
+
+@pytest.mark.parametrize("bad", [{"block_threshold": 500}, {"block_threshold": 0}, {"block_threshold": "70"}, {"review_threshold": 90}, {"enable_injection": "false"}])
+def test_policy_that_would_switch_things_off_is_refused(client, bad):
+    before = client.get("/api/policy").json()
+    assert client.put("/api/policy", json={**before, **bad}).status_code in (400, 422)
+    assert client.get("/api/policy").json() == before
