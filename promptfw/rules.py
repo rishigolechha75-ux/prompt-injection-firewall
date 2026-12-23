@@ -287,7 +287,7 @@ def _scan_text(
         elif is_untrusted:
             score = min(60, int(round(score * untrusted_multiplier)))
 
-        title = rule.title if not decoded_from else f"{rule.title} (inside {decoded_from})"
+        title = rule.title if not decoded_from else f"{rule.title} (inside {decoded_from.replace('_', ' ')})"
         findings.append(
             Finding(
                 rule_id=rule.rule_id,

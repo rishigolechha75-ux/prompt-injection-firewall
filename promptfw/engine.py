@@ -138,4 +138,4 @@ def _summary(verdict: Verdict, findings: list[Finding], redactions: list[Redacti
         return "Nothing found."
     top = findings[0].title
     return {Verdict.BLOCK: f"Blocked. {top}.", Verdict.REVIEW: f"Needs a person to check. {top}.",
-            Verdict.REDACT: f"Allowed with {len(redactions)} item(s) masked.", Verdict.ALLOW: f"Allowed. Minor note: {top}."}[verdict]
+            Verdict.REDACT: f"Allowed with {len(redactions)} {'part' if len(redactions) == 1 else 'parts'} masked.", Verdict.ALLOW: f"Allowed. Minor note: {top}."}[verdict]

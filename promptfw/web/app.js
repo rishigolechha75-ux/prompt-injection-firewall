@@ -10,7 +10,7 @@ const el = (tag, props = {}, ...kids) => {
 let token = sessionStorage.getItem("token") || "";
 let status = 0;
 
-function say(msg) { $("status").textContent = msg; clearTimeout(status); if (msg) status = setTimeout(() => say(""), 6000); }
+function say(msg, bad = false) { $("status").textContent = msg; $("status").className = bad ? "bad" : ""; clearTimeout(status); if (msg) status = setTimeout(() => say(""), 6000); }
 
 async function api(method, path, body) {
   const r = await fetch(path, { method, headers: { "Content-Type": "application/json", ...(token && { Authorization: `Bearer ${token}` }) }, body: body && JSON.stringify(body) });
@@ -22,7 +22,7 @@ async function api(method, path, body) {
   if (!r.ok) throw new Error(typeof data.detail === "string" ? data.detail : `The server answered ${r.status}`);
   return data;
 }
-const guarded = f => async (...a) => { try { await f(...a); } catch (e) { say(e.message); } };
+const guarded = f => async (...a) => { try { await f(...a); } catch (e) { say(e.message, true); } };
 
 const WORDS = { ALLOW: "Allowed", REDACT: "Allowed, with parts masked", REVIEW: "Needs a person to check", BLOCK: "Blocked" };
 function show(box, r) {
@@ -32,7 +32,7 @@ function show(box, r) {
     el("p", { class: "meta" }, `Risk ${r.risk_score} of 100, checked in ${r.latency_ms.toFixed(1)} ms`),
     ...(r.findings.length ? r.findings.map(f => el("div", { class: "finding" },
       el("b", {}, f.title), ` +${f.score}`, el("p", {}, f.description), f.excerpt ? el("code", {}, f.excerpt) : null)) : [el("p", {}, "Nothing suspicious found.")]),
-    ...(r.redactions.length ? [el("div", { class: "finding" }, el("b", {}, "What gets passed on"), el("div", { class: "masked" }, r.sanitized_text))] : []));
+    ...(r.verdict === "REDACT" ? [el("div", { class: "finding" }, el("b", {}, "What gets passed on"), el("div", { class: "masked" }, r.sanitized_text))] : []));
 }
 
 const KEY = "AKIA" + "IOSFODNN7EXAMPLE";
@@ -96,6 +96,8 @@ function showPolicy(p) {
   }));
 }
 $("save").onclick = guarded(async () => {
+  if (![$("block-at"), $("review-at")].every(i => i.reportValidity())) return;
+  if (+$("review-at").value > +$("block-at").value) throw new Error("The risk for asking a person must not be above the risk for blocking");
   for (const k of Object.keys(CHECKS)) policy[k] = $(k).checked;
   Object.assign(policy, { block_threshold: +$("block-at").value, review_threshold: +$("review-at").value, blocked_domains: $("domains").value.split("\n") });
   showPolicy(await api("PUT", "/api/policy", policy)); say("Saved");
@@ -115,6 +117,7 @@ $("log-clear").onclick = guarded(async () => { if (confirm("Delete every entry i
 const TABS = ["text", "tool", "examples", "policy", "log"];
 function open(id) {
   for (const t of TABS) { $(t).hidden = t !== id; $(`tab-${t}`).setAttribute("aria-selected", t === id); $(`tab-${t}`).tabIndex = t === id ? 0 : -1; }
+  say("");
   if (id === "log") guarded(log)();
 }
 TABS.forEach((t, i) => {

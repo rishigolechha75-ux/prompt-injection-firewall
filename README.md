@@ -34,6 +34,8 @@ promptfw demo
 promptfw serve                            # dashboard on http://localhost:8080
 ```
 
+![The dashboard playing a session in which an email tries to make the agent send data out](docs/dashboard.jpg)
+
 Wrap an MCP server:
 
 ```bash
@@ -120,7 +122,8 @@ More, including the tuning sets, is in `reports/detectors.json` and `reports/det
    agent has read. Only in the second: held for approval. Only in the second, and that text contains an attack:
    blocked.
 
-For MCP it also checks tool descriptions, because the model reads those as well. A description that looks like an
+For MCP, an answer from a server that is judged an attack never reaches the agent, which gets a short notice
+instead. It also checks tool descriptions, because the model reads those as well. A description that looks like an
 attack, or that changes after it was first listed, is removed.
 
 ## Security of the thing itself
@@ -140,6 +143,7 @@ attack, or that changes after it was first listed, is removed.
 - Site names aren't looked up by default, so a public name pointing at an internal address gets through. Turn on
   "Look up site names" in the policy. Even then the name could change between the check and the request, so block
   internal addresses in your network too.
+- A false alarm on an MCP answer means the agent doesn't get that answer. The notice names the log entry.
 - Images and attachments aren't read.
 - Values are compared as text. If the agent rephrases or encodes what it read, the link back to the document is
   lost.
